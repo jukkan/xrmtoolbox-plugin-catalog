@@ -1,0 +1,70 @@
+{
+  "month": "2026-12",
+  "generatedAt": "2026-12-02T05:09:08.155Z",
+  "status": "draft",
+  "sourceSnapshot": "src/data/monthly/2026-12.json",
+  "highlights": [
+    "New plugins this month: 0",
+    "Updated plugins this month: 2",
+    "Verify highlighted plugins against release notes before publish."
+  ],
+  "topNewPlugins": [],
+  "topUpdatedPlugins": [
+    {
+      "rank": 1,
+      "pluginId": "8ee47f13-2fbc-f011-ad8e-7c1e523733da",
+      "name": "Audit Goggles",
+      "author": "F81 Driver",
+      "rationale": "#1 was updated this month by community interest with 1,633 total downloads with a 0.0/5 rating."
+    },
+    {
+      "rank": 2,
+      "pluginId": "8706f1c9-99d8-f111-bda1-70a8a52fa7cb",
+      "name": "Meta Scanner",
+      "author": "F81 Driver",
+      "rationale": "#2 was updated this month by community interest with 112 total downloads with a 0.0/5 rating."
+    }
+  ],
+  "editorialNotes": [
+    "AI-enriched draft generated automatically from monthly snapshot rankings.",
+    "Replace rationale text with editor-approved commentary before moving to reviewed."
+  ],
+  "aiClaims": [
+    {
+      "field": "topUpdatedPlugins[0].rationale",
+      "claim": "#1 was updated this month by community interest with 1,633 total downloads with a 0.0/5 rating.",
+      "references": [
+        {
+          "citation": "Source snapshot: src/data/monthly/2026-12.json"
+        }
+      ]
+    },
+    {
+      "field": "topUpdatedPlugins[1].rationale",
+      "claim": "#2 was updated this month by community interest with 112 total downloads with a 0.0/5 rating.",
+      "references": [
+        {
+          "citation": "Source snapshot: src/data/monthly/2026-12.json"
+        }
+      ]
+    },
+    {
+      "field": "editorialNotes[0]",
+      "claim": "AI-enriched draft generated automatically from monthly snapshot rankings.",
+      "references": [
+        {
+          "citation": "Source snapshot: src/data/monthly/2026-12.json"
+        }
+      ]
+    },
+    {
+      "field": "editorialNotes[1]",
+      "claim": "Replace rationale text with editor-approved commentary before moving to reviewed.",
+      "references": [
+        {
+          "citation": "Source snapshot: src/data/monthly/2026-12.json"
+        }
+      ]
+    }
+  ]
+}
