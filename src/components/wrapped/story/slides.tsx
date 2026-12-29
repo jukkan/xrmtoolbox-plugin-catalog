@@ -10,6 +10,8 @@ import { Num } from "./Num";
 import { delay } from "./delay";
 import { Big, Body, Kicker, Stack } from "./primitives";
 
+const CREATOR_PHOTO = "/wrapped/tanguy-touzard.jpg";
+
 export interface Slide {
   id: string;
   background: string;
@@ -242,6 +244,40 @@ export function getSlides(s: WrappedStats): Slide[] {
             ))}
           </div>
           <Body d={1}>XrmToolBox is a free way to build a tool, package it and put it in front of Power Platform professionals everywhere. Every plugin in this story exists because that path is open.</Body>
+        </Stack>
+      ),
+    },
+    {
+      id: "creator",
+      background: "linear-gradient(135deg,#0f172a,#1d4ed8 55%,#dc2626)",
+      content: (
+        <Stack>
+          <Kicker>And it all started with one person</Kicker>
+          <div className="flex items-center gap-5 md:gap-8">
+            <div className="wr-pop" style={delay(0.3)}>
+              <Avatar src={CREATOR_PHOTO} name="Tanguy Touzard" size={144} />
+            </div>
+            <Big className="text-4xl md:text-7xl">Thank you,<br />Tanguy Touzard.</Big>
+          </div>
+          <Body d={0.6}>Creator of XrmToolBox. He built the framework this whole catalog stands on, and gave it to the community for free.</Body>
+          <div className="grid grid-cols-3 gap-4 md:gap-8 max-w-2xl">
+            {[
+              { v: s.creator.plugins, l: "plugins of his own" },
+              { v: s.creator.downloads, l: "downloads", f: (n: number) => formatDownloads(n) },
+              { v: s.creator.updatedInYear, l: `updated in ${y}` },
+            ].map((x, i) => (
+              <div key={x.l} className="wr-rise" style={delay(0.9 + i * 0.15)}>
+                <div className="text-3xl md:text-6xl font-black tabular-nums"><Num to={x.v} format={x.f} /></div>
+                <div className="text-xs md:text-lg text-white/80">{x.l}</div>
+              </div>
+            ))}
+          </div>
+          <a
+            className="wr-rise pointer-events-auto self-start rounded-full bg-white text-slate-900 font-bold px-5 py-2.5 hover:bg-white/90"
+            style={delay(1.4)}
+            href="https://www.linkedin.com/in/tanguytouzard/"
+            target="_blank" rel="noreferrer"
+          >Say thanks on LinkedIn</a>
         </Stack>
       ),
     },

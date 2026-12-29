@@ -3,6 +3,9 @@ import { parseCategories } from "@/utils/pluginUtils";
 
 export const WRAPPED_YEAR = 2026;
 
+// Author name under which Tanguy Touzard publishes his own plugins in the catalog
+const CREATOR_AUTHOR = "MscrmTools";
+
 const yearOf = (date: string | null | undefined) => (date ? new Date(date).getUTCFullYear() : null);
 
 /** GitHub serves an avatar for any owner; used when the project lives on GitHub. */
@@ -33,6 +36,7 @@ export interface WrappedStats {
   newcomerDownloads: number;
   medianNewcomerDownloads: number;
   topCategories: { name: string; count: number }[];
+  creator: { plugins: number; downloads: number; updatedInYear: number };
   newcomers: Plugin[];
   newcomerBuilders: { author: string; avatar: string | null; plugins: number }[];
   foundations: {
@@ -79,6 +83,7 @@ export function computeWrapped(plugins: Plugin[], year: number): WrappedStats {
     parseCategories(p.mctools_categorieslist).forEach((c) => categories.set(c, (categories.get(c) ?? 0) + 1)),
   );
 
+  const creatorPlugins = plugins.filter((p) => p.mctools_authors === CREATOR_AUTHOR);
   const legacy = plugins.filter((p) => (firstYear(p) ?? year) <= 2019 && latestYear(p) === year);
 
   const asOf = plugins
@@ -114,6 +119,11 @@ export function computeWrapped(plugins: Plugin[], year: number): WrappedStats {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([name, count]) => ({ name, count })),
+    creator: {
+      plugins: creatorPlugins.length,
+      downloads: creatorPlugins.reduce((sum, p) => sum + downloads(p), 0),
+      updatedInYear: creatorPlugins.filter((p) => latestYear(p) === year).length,
+    },
     newcomers: [...newPlugins].sort((a, b) => downloads(b) - downloads(a)),
     newcomerBuilders: [...authorCounts.entries()]
       .filter(([author]) => !earlierAuthors.has(author))
