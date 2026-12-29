@@ -32,7 +32,7 @@ const Index = () => {
 
   // Filter and sort plugins
   const filteredAndSortedPlugins = useMemo(() => {
-    let filtered = plugins.filter(plugin => {
+    const filtered = plugins.filter(plugin => {
       // Search filter
       const matchesSearch = !searchQuery || 
         plugin.mctools_name.toLowerCase().includes(searchQuery.toLowerCase()) ||

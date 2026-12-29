@@ -22,6 +22,9 @@ export interface Plugin {
   mctools_logourl?: string;
   mctools_projecturl: string;
   mctools_latestreleasenote: string;
+  mctools_totalfeedbackallversion?: number;
+  mctools_nugetid?: string;
+  mctools_xrmtoolboxversiondependency?: string | null;
 }
 
 interface PluginCardProps {

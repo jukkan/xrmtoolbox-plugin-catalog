@@ -10,7 +10,7 @@ A modern, user-friendly web interface for browsing and discovering [XrmToolBox](
 
 This is an independent, modern UI layer built on top of the XrmToolBox plugin catalog. It provides a clean, searchable interface to explore the hundreds of plugins available for XrmToolBox, making it easier to discover tools for your Microsoft Dynamics 365 / Dataverse development needs. Built by [Jukka Niiiranen](https://jukkan.com/), using AI coding tools like Claude Code and Lovable.
 
-**Important**: XrmToolBox is a separate project maintained by the XrmToolBox community and the original creator, Tanguy Touzard. This web catalog simply presents the plugin data from the official XrmToolBox OData feed in a modern, accessible format. For the official XrmToolBox application repo, please visit [github.com/MscrmTools/XrmToolBox](https://github.com/MscrmTools/XrmToolBox)
+**Important**: XrmToolBox is a separate project maintained by the XrmToolBox community and the original creator, Tanguy Touzard. This web catalog simply presents the plugin data from the official XrmToolBox Web API in a modern, accessible format. For the official XrmToolBox application repo, please visit [github.com/MscrmTools/XrmToolBox](https://github.com/MscrmTools/XrmToolBox)
 
 ## Features
 
@@ -22,7 +22,7 @@ This is an independent, modern UI layer built on top of the XrmToolBox plugin ca
 
 ## How it Works
 
-The application fetches plugin data from the [XrmToolBox OData endpoint](https://www.xrmtoolbox.com/_odata/plugins) and presents it through a React-based single-page application. The data is automatically refreshed daily via GitHub Actions to ensure the catalog stays up-to-date.
+The application fetches plugin data from the [XrmToolBox Web API endpoint](https://www.xrmtoolbox.com/_api/mctools_plugins) and presents it through a React-based single-page application. The data is automatically refreshed daily via GitHub Actions to ensure the catalog stays up-to-date.
 
 ### Technology Stack
 
@@ -52,7 +52,7 @@ git clone https://github.com/jukkan/xrmtoolbox-plugin-catalog.git
 cd xrmtoolbox-plugin-catalog
 
 # Install dependencies
-npm ci --legacy-peer-deps
+npm ci
 
 # Start the development server
 npm run dev
@@ -73,7 +73,7 @@ The site is automatically deployed to [xrm.jukkan.com](https://xrm.jukkan.com) v
 
 ## Plugin Data
 
-Plugin information is sourced from the official XrmToolBox OData feed and updated automatically:
+Plugin information is sourced from the official XrmToolBox Web API and updated automatically:
 
 - **Daily Refresh**: Plugin data syncs every day at 2 AM UTC via GitHub Actions
 - **Manual Refresh**: Can be triggered anytime from the GitHub Actions tab

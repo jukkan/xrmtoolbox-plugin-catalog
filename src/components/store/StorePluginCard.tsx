@@ -22,8 +22,8 @@ export function StorePluginCard({
 }: StorePluginCardProps) {
   const categories = parseCategories(plugin.mctools_categorieslist);
   const rating = parseFloat(plugin.mctools_averagefeedbackratingallversions) || 0;
-  const ratingCount = (plugin as any).mctools_totalfeedbackallversion || 0;
-  const nugetId = (plugin as any).mctools_nugetid || plugin.mctools_pluginid;
+  const ratingCount = plugin.mctools_totalfeedbackallversion || 0;
+  const nugetId = plugin.mctools_nugetid || plugin.mctools_pluginid;
 
   return (
     <Link

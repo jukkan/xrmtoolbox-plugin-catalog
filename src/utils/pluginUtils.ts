@@ -164,7 +164,7 @@ export function getRecentlyReleased(plugins: Plugin[], days: number = 90): Plugi
 // Get top rated plugins (with minimum rating count)
 export function getTopRated(plugins: Plugin[], minRatings: number = 3): Plugin[] {
   return plugins
-    .filter(p => (p as any).mctools_totalfeedbackallversion >= minRatings)
+    .filter(p => p.mctools_totalfeedbackallversion >= minRatings)
     .sort((a, b) =>
       parseFloat(b.mctools_averagefeedbackratingallversions) - parseFloat(a.mctools_averagefeedbackratingallversions)
     );
@@ -199,7 +199,7 @@ export function generatePluginSlug(nugetId: string): string {
 
 // Find plugin by nuget ID
 export function findPluginByNugetId(plugins: Plugin[], nugetId: string): Plugin | undefined {
-  return plugins.find(p => (p as any).mctools_nugetid === nugetId);
+  return plugins.find(p => p.mctools_nugetid === nugetId);
 }
 
 // Find similar plugins (same category, different plugin)
@@ -225,7 +225,7 @@ export function getFeaturedPlugins(plugins: Plugin[], limit: number = 5): Plugin
 
   const scored = plugins.map(p => {
     const rating = parseFloat(p.mctools_averagefeedbackratingallversions) || 0;
-    const ratingCount = (p as any).mctools_totalfeedbackallversion || 0;
+    const ratingCount = p.mctools_totalfeedbackallversion || 0;
     const downloadsNorm = p.mctools_totaldownloadcount / maxDownloads;
     const daysSinceUpdate = (now - new Date(p.mctools_latestreleasedate).getTime()) / (1000 * 60 * 60 * 24);
     const recencyScore = Math.max(0, 1 - daysSinceUpdate / 365);

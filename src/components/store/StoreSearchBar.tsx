@@ -79,7 +79,7 @@ export function StoreSearchBar({
   };
 
   const navigateToPlugin = (plugin: Plugin) => {
-    const nugetId = (plugin as any).mctools_nugetid || plugin.mctools_pluginid;
+    const nugetId = plugin.mctools_nugetid || plugin.mctools_pluginid;
     navigate(`/store/plugin/${encodeURIComponent(nugetId)}`);
     setQuery("");
     setIsOpen(false);
@@ -131,7 +131,7 @@ export function StoreSearchBar({
       {isOpen && suggestions.length > 0 && (
         <div className="absolute top-full left-0 right-0 mt-2 bg-card rounded-xl border border-border shadow-xl overflow-hidden z-50">
           {suggestions.map((plugin, index) => {
-            const nugetId = (plugin as any).mctools_nugetid || plugin.mctools_pluginid;
+            const nugetId = plugin.mctools_nugetid || plugin.mctools_pluginid;
             return (
               <button
                 key={nugetId}

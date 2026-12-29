@@ -79,8 +79,8 @@ export function PluginDetailPage() {
 
   const categories = parseCategories(plugin.mctools_categorieslist);
   const rating = parseFloat(plugin.mctools_averagefeedbackratingallversions) || 0;
-  const ratingCount = (plugin as any).mctools_totalfeedbackallversion || 0;
-  const xrmVersion = (plugin as any).mctools_xrmtoolboxversiondependency || null;
+  const ratingCount = plugin.mctools_totalfeedbackallversion || 0;
+  const xrmVersion = plugin.mctools_xrmtoolboxversiondependency || null;
 
   const isGitHubUrl = (url: string) => url?.toLowerCase().includes('github.com');
 
@@ -306,7 +306,7 @@ export function PluginDetailPage() {
               <ExternalLink size={18} className="text-muted-foreground mt-0.5 shrink-0" />
               <div>
                 <div className="text-sm text-muted-foreground mb-1">NuGet Package</div>
-                <div className="font-mono text-sm">{(plugin as any).mctools_nugetid}</div>
+                <div className="font-mono text-sm">{plugin.mctools_nugetid}</div>
               </div>
             </div>
           </div>

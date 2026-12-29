@@ -38,7 +38,7 @@ export function AuthorPage() {
   // Calculate author stats
   const stats = useMemo(() => {
     const totalDownloads = authorPlugins.reduce((sum, p) => sum + p.mctools_totaldownloadcount, 0);
-    const ratingsCount = authorPlugins.reduce((sum, p) => sum + ((p as any).mctools_totalfeedbackallversion || 0), 0);
+    const ratingsCount = authorPlugins.reduce((sum, p) => sum + (p.mctools_totalfeedbackallversion || 0), 0);
 
     // Calculate average rating only from plugins that have ratings
     const pluginsWithRatings = authorPlugins.filter(p => {
