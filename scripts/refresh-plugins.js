@@ -24,6 +24,18 @@ const __dirname = path.dirname(__filename);
 const WEBAPI_URL = 'https://www.xrmtoolbox.com/_api/mctools_plugins';
 const OUTPUT_PATH = path.join(__dirname, '..', 'src', 'data', 'plugins.json');
 const PUBLIC_STATUSCODE = 180000000;
+const MAX_ATTEMPTS = 4;
+const TRANSIENT_ERRORS = new Set([
+  'ETIMEDOUT', 'ENETUNREACH', 'ECONNRESET', 'ECONNREFUSED',
+  'EHOSTUNREACH', 'EAI_AGAIN'
+]);
+
+function isRetryable(error) {
+  return TRANSIENT_ERRORS.has(error.code) ||
+    error.statusCode === 429 ||
+    (error.statusCode >= 500 && error.statusCode < 600) ||
+    (error instanceof AggregateError && error.errors.some(isRetryable));
+}
 
 function isPublicPlugin(plugin) {
   if (!plugin) return false;
@@ -38,8 +50,17 @@ function isPublicPlugin(plugin) {
 /**
  * Fetch data from URL using native https module
  */
-function fetchData(url) {
+function fetchAttempt(url, timeoutMs) {
   return new Promise((resolve, reject) => {
+    let settled = false;
+    let timer;
+    const finish = (error, data) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) reject(error);
+      else resolve(data);
+    };
     const options = {
       headers: {
         'Accept': 'application/json',
@@ -47,12 +68,19 @@ function fetchData(url) {
       }
     };
 
-    https.get(url, options, (res) => {
+    const request = https.get(url, options, (res) => {
       let data = '';
+      res.on('error', (error) => finish(error));
+      res.on('aborted', () => {
+        finish(Object.assign(new Error('Response aborted'), { code: 'ECONNRESET' }));
+      });
 
       // Check for successful response
       if (res.statusCode !== 200) {
-        reject(new Error(`HTTP ${res.statusCode}: ${res.statusMessage}`));
+        finish(Object.assign(new Error(`HTTP ${res.statusCode}: ${res.statusMessage}`), {
+          statusCode: res.statusCode
+        }));
+        res.destroy();
         return;
       }
 
@@ -62,15 +90,41 @@ function fetchData(url) {
 
       res.on('end', () => {
         try {
-          resolve(JSON.parse(data));
+          finish(null, JSON.parse(data));
         } catch (error) {
-          reject(new Error(`Failed to parse JSON: ${error.message}`));
+          finish(new Error(`Failed to parse JSON: ${error.message}`));
         }
       });
-    }).on('error', (error) => {
-      reject(error);
     });
+    request.on('error', (error) => finish(error));
+    // A wall-clock deadline also bounds DNS, connection setup, and slow response bodies.
+    timer = setTimeout(() => {
+      const error = Object.assign(new Error(`Request timed out after ${timeoutMs}ms`), {
+        code: 'ETIMEDOUT'
+      });
+      finish(error);
+      request.destroy(error);
+    }, timeoutMs);
   });
+}
+
+export async function fetchData(url, { timeoutMs = 30000, retryDelayMs = 1000 } = {}) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    console.log(`   Request attempt ${attempt}/${MAX_ATTEMPTS}: ${url}`);
+    try {
+      return await fetchAttempt(url, timeoutMs);
+    } catch (error) {
+      const details = `${error.code || error.statusCode || 'Error'}: ${error.message || 'Request failed'}`;
+      if (attempt === MAX_ATTEMPTS || !isRetryable(error)) {
+        console.error(`   Request failed after ${attempt} attempt(s): ${details}`);
+        throw error;
+      }
+      const backoff = retryDelayMs * 2 ** (attempt - 1);
+      const delay = Math.floor(backoff + Math.random() * backoff);
+      console.warn(`   Attempt ${attempt}/${MAX_ATTEMPTS} failed (${details}); retrying in ${delay}ms`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
 }
 
 /**
@@ -114,7 +168,7 @@ async function fetchAllPages(startUrl) {
 /**
  * Main function to refresh plugin data
  */
-async function refreshPlugins() {
+export async function refreshPlugins() {
   console.log('🔄 Fetching plugin data from XrmToolBox Web API...');
   console.log(`   Source: ${WEBAPI_URL}`);
   console.log('');
@@ -164,9 +218,12 @@ async function refreshPlugins() {
   } catch (error) {
     console.error('❌ Error refreshing plugin data:', error.message);
     console.error('\nDetails:', error);
-    process.exit(1);
+    process.exitCode = 1;
+    return false;
   }
 }
 
 // Run the refresh
-refreshPlugins();
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  refreshPlugins();
+}
