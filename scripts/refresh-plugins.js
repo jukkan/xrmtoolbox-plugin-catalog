@@ -11,6 +11,7 @@
  * - Validates response structure
  * - Provides detailed progress reporting
  * - Displays statistics about fetched plugins
+ * - Refuses to overwrite data when the plugin count drops by more than 20% (override with --force)
  */
 
 import fs from 'fs';
@@ -25,6 +26,8 @@ const WEBAPI_URL = 'https://www.xrmtoolbox.com/_api/mctools_plugins';
 const OUTPUT_PATH = path.join(__dirname, '..', 'src', 'data', 'plugins.json');
 const PUBLIC_STATUSCODE = 180000000;
 const MAX_ATTEMPTS = 4;
+// Abort when the new public plugin count falls below this share of the existing count
+const MIN_COUNT_RATIO = 0.8;
 const TRANSIENT_ERRORS = new Set([
   'ETIMEDOUT', 'ENETUNREACH', 'ECONNRESET', 'ECONNREFUSED',
   'EHOSTUNREACH', 'EAI_AGAIN'
@@ -45,6 +48,15 @@ function isPublicPlugin(plugin) {
   const validated = plugin.mctools_validated;
 
   return statusCode === PUBLIC_STATUSCODE && stateCode === 0 && validated !== false;
+}
+
+function readExistingCount() {
+  try {
+    const existing = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf8'));
+    return Array.isArray(existing.value) ? existing.value.length : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -168,7 +180,7 @@ async function fetchAllPages(startUrl) {
 /**
  * Main function to refresh plugin data
  */
-export async function refreshPlugins() {
+export async function refreshPlugins({ force = false } = {}) {
   console.log('🔄 Fetching plugin data from XrmToolBox Web API...');
   console.log(`   Source: ${WEBAPI_URL}`);
   console.log('');
@@ -184,6 +196,14 @@ export async function refreshPlugins() {
     console.log('');
     console.log(`✅ Successfully fetched ${result.value.length} plugins from ${pageCount} page(s)`);
     console.log(`🔎 Filtered out ${filteredOutCount} rejected/inactive entries; kept ${pluginCount} public validated plugins (statuscode ${PUBLIC_STATUSCODE})`);
+
+    const existingCount = readExistingCount();
+    if (!force && existingCount > 0 && pluginCount < existingCount * MIN_COUNT_RATIO) {
+      throw new Error(
+        `Plugin count dropped from ${existingCount} to ${pluginCount} (more than ${Math.round((1 - MIN_COUNT_RATIO) * 100)}%); ` +
+        'refusing to overwrite existing data. Re-run with --force if this is expected.'
+      );
+    }
 
     // Ensure output directory exists
     const outputDir = path.dirname(OUTPUT_PATH);
@@ -225,5 +245,5 @@ export async function refreshPlugins() {
 
 // Run the refresh
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  refreshPlugins();
+  refreshPlugins({ force: process.argv.includes('--force') });
 }

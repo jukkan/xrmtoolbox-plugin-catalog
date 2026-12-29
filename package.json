@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "npm run generate-sitemap && vite build",
     "build:dev": "npm run generate-sitemap && vite build --mode development",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
     "refresh-plugins": "node scripts/refresh-plugins.js",
     "generate-sitemap": "node scripts/generate-sitemap.js",
@@ -16,7 +16,8 @@
     "generate-newsletter-draft": "node scripts/generate-newsletter-draft.js",
     "publish-newsletter-page": "node scripts/publish-newsletter-page.js",
     "generate-newsletter-agentic-draft": "node scripts/generate-newsletter-agentic-draft.js",
-    "validate-newsletter-draft": "node scripts/validate-newsletter-draft.js"
+    "validate-newsletter-draft": "node scripts/validate-newsletter-draft.js",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.11",
@@ -89,5 +90,14 @@
   },
   "engines": {
     "node": ">=24 <25"
+  },
+  "allowScripts": {
+    "@swc/core": true,
+    "esbuild": true
+  },
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.6"
+    }
   }
 }

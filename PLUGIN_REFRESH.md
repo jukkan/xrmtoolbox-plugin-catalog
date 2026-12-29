@@ -13,6 +13,8 @@ This endpoint requires no authentication and returns plugin information in OData
 
 The refresh script keeps only public entries: `statuscode` 180000000, `statecode` 0, and not explicitly unvalidated. The endpoint currently returns about 618 entries in a single response, of which about 543 are kept (counts drift over time). The old `_odata/plugins` path returns HTTP 404 and must not be used.
 
+**Safety guard**: if the new public plugin count is more than 20% below the count already in `src/data/plugins.json`, the script exits non-zero without writing. If the drop is expected, run `node scripts/refresh-plugins.js --force`.
+
 **Note**: The script follows `@odata.nextLink` if the API returns one, so it stays correct if the server starts paginating. Currently all plugins arrive in one page.
 
 ## System Components

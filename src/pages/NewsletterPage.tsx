@@ -5,10 +5,9 @@ import { StoreLayout } from "@/components/store/StoreLayout";
 import { Button } from "@/components/ui/button";
 import { getMonthlyNewsletter, NewsletterPluginEntry } from "@/data/monthly";
 import { rankMostNotableUpdatedTools } from "@/utils/newsletterScoring";
-import pluginsData from "@/data/plugins.json";
-import { Plugin } from "@/components/PluginCard";
+import { plugins } from "@/data/plugins";
+import type { Plugin } from "@/types/plugin";
 
-const plugins: Plugin[] = pluginsData.value || [];
 
 function formatMonth(month: string): string {
   const [year, monthNumber] = month.split("-").map(Number);

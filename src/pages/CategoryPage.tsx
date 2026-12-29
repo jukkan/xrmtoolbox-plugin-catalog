@@ -9,13 +9,13 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { CategoryChips } from "@/components/store/CategoryChips";
 import { StorePluginCard } from "@/components/store/StorePluginCard";
 import { SEO } from "@/components/SEO";
 import { getCategoryColor, getPluginsByCategory, getAllCategories, sortPlugins } from "@/utils/pluginUtils";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 type SortOption = 'downloads' | 'rating' | 'updated' | 'name';
 
@@ -24,11 +24,9 @@ export function CategoryPage() {
   const navigate = useNavigate();
   const [sortBy, setSortBy] = useState<SortOption>('downloads');
 
-  // Extract plugins from the JSON data
-  const plugins: Plugin[] = pluginsData.value || [];
 
   // Get all categories
-  const allCategories = useMemo(() => getAllCategories(plugins), [plugins]);
+  const allCategories = useMemo(() => getAllCategories(plugins), []);
 
   // Decode category name
   const categoryName = categoryId ? decodeURIComponent(categoryId) : '';
@@ -37,7 +35,7 @@ export function CategoryPage() {
   const categoryPlugins = useMemo(() => {
     if (!categoryName) return [];
     return sortPlugins(getPluginsByCategory(plugins, categoryName), sortBy);
-  }, [plugins, categoryName, sortBy]);
+  }, [categoryName, sortBy]);
 
   if (!categoryName || !allCategories.includes(categoryName)) {
     return (

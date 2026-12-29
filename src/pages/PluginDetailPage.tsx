@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { PluginCarousel } from "@/components/store/PluginCarousel";
 import { RatingStars } from "@/components/store/RatingStars";
@@ -31,20 +31,18 @@ import {
   getPluginsByAuthor,
   getSimilarPlugins
 } from "@/utils/pluginUtils";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 export function PluginDetailPage() {
   const { nugetId } = useParams<{ nugetId: string }>();
   const navigate = useNavigate();
 
-  // Extract plugins from the JSON data
-  const plugins: Plugin[] = pluginsData.value || [];
 
   // Find the plugin
   const plugin = useMemo(() => {
     if (!nugetId) return null;
     return findPluginByNugetId(plugins, decodeURIComponent(nugetId));
-  }, [plugins, nugetId]);
+  }, [nugetId]);
 
   // Get more from author
   const moreFromAuthor = useMemo(() => {
@@ -52,13 +50,13 @@ export function PluginDetailPage() {
     return getPluginsByAuthor(plugins, plugin.mctools_authors)
       .filter(p => p.mctools_pluginid !== plugin.mctools_pluginid)
       .slice(0, 6);
-  }, [plugins, plugin]);
+  }, [plugin]);
 
   // Get similar plugins
   const similarPlugins = useMemo(() => {
     if (!plugin) return [];
     return getSimilarPlugins(plugins, plugin, 6);
-  }, [plugins, plugin]);
+  }, [plugin]);
 
   if (!plugin) {
     return (
@@ -78,7 +76,7 @@ export function PluginDetailPage() {
   }
 
   const categories = parseCategories(plugin.mctools_categorieslist);
-  const rating = parseFloat(plugin.mctools_averagefeedbackratingallversions) || 0;
+  const rating = Number(plugin.mctools_averagefeedbackratingallversions) || 0;
   const ratingCount = plugin.mctools_totalfeedbackallversion || 0;
   const xrmVersion = plugin.mctools_xrmtoolboxversiondependency || null;
 

@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { StarRating } from "./StarRating";
-import { Plugin } from "./PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { FormattedText } from "./FormattedText";
 import { Download, Github, Calendar, User, Package, ExternalLink, Globe } from "lucide-react";
 import { format } from "date-fns";
@@ -71,7 +71,7 @@ export const PluginDetails = ({ plugin, open, onClose }: PluginDetailsProps) => 
                 <span>v{plugin.mctools_version}</span>
               </div>
               <div className="mt-3">
-                <StarRating rating={parseFloat(plugin.mctools_averagefeedbackratingallversions)} size={20} />
+                <StarRating rating={Number(plugin.mctools_averagefeedbackratingallversions)} size={20} />
               </div>
             </div>
           </div>

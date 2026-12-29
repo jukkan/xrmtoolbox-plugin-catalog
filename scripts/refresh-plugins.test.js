@@ -191,10 +191,39 @@ test('a retried later page is saved once with existing public-plugin filtering',
     { body: JSON.stringify({ value: [plugin, { statuscode: 0 }] }) }
   ]);
   const write = t.mock.method(fs, 'writeFileSync', () => {});
-  assert.equal(await refreshPlugins(), true);
+  assert.equal(await refreshPlugins({ force: true }), true);
   assert.equal(requests.length, 3);
   assert.equal(write.mock.callCount(), 1);
   assert.deepEqual(JSON.parse(write.mock.calls[0].arguments[1]), { value: [plugin, plugin] });
+});
+
+test('a sharp drop in plugin count preserves existing data unless forced', async t => {
+  const plugin = { statuscode: 180000000, statecode: 0, mctools_validated: true };
+  const original = fs.readFileSync(outputPath);
+  const body = JSON.stringify({ value: [plugin] });
+  stubRequests(t, [{ body }, { body }]);
+  const write = t.mock.method(fs, 'writeFileSync', () => {});
+  const exitCode = process.exitCode;
+  try {
+    assert.equal(await refreshPlugins(), false);
+    assert.equal(process.exitCode, 1);
+    assert.equal(write.mock.callCount(), 0);
+    assert.deepEqual(fs.readFileSync(outputPath), original);
+    process.exitCode = exitCode;
+    assert.equal(await refreshPlugins({ force: true }), true);
+    assert.equal(write.mock.callCount(), 1);
+  } finally {
+    process.exitCode = exitCode;
+  }
+});
+
+test('a small count change is saved without force', async t => {
+  const existing = JSON.parse(fs.readFileSync(outputPath, 'utf8')).value;
+  const plugin = { statuscode: 180000000, statecode: 0, mctools_validated: true };
+  stubRequests(t, [{ body: JSON.stringify({ value: existing.map(() => plugin) }) }]);
+  const write = t.mock.method(fs, 'writeFileSync', () => {});
+  assert.equal(await refreshPlugins(), true);
+  assert.equal(write.mock.callCount(), 1);
 });
 
 test('CLI exits non-zero without changing plugin data on permanent failure', () => {

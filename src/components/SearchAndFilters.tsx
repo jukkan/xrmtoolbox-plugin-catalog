@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, X, Filter, SortAsc } from "lucide-react";
-import { Plugin } from "./PluginCard";
+import type { Plugin } from "@/types/plugin";
 
 interface SearchAndFiltersProps {
   searchQuery: string;

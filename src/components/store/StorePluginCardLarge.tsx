@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { RatingStars } from "./RatingStars";
 import { DownloadBadge } from "./DownloadBadge";
 import { AuthorBadge } from "./AuthorBadge";
@@ -19,7 +19,7 @@ export function StorePluginCardLarge({
   className
 }: StorePluginCardLargeProps) {
   const categories = parseCategories(plugin.mctools_categorieslist);
-  const rating = parseFloat(plugin.mctools_averagefeedbackratingallversions) || 0;
+  const rating = Number(plugin.mctools_averagefeedbackratingallversions) || 0;
   const ratingCount = plugin.mctools_totalfeedbackallversion || 0;
   const nugetId = plugin.mctools_nugetid || plugin.mctools_pluginid;
   const gradient = getCategoryGradient(categories);

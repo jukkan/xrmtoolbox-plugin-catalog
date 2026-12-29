@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StorePluginCardLarge } from "./StorePluginCardLarge";
 
 interface HeroCarouselProps {

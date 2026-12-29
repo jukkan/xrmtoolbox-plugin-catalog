@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StorePluginCard } from "./StorePluginCard";
 
 interface PluginCarouselProps {

@@ -3,12 +3,12 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, TrendingUp, Download, Star, Clock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { StorePluginCard } from "@/components/store/StorePluginCard";
 import { SEO } from "@/components/SEO";
 import { getMostPopular, getTopRated, getRecentlyUpdated, getRecentlyReleased, sortPlugins } from "@/utils/pluginUtils";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 export function ChartsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -16,14 +16,12 @@ export function ChartsPage() {
   const initialTab = searchParams.get('sort') || 'downloads';
   const [activeTab, setActiveTab] = useState(initialTab);
 
-  // Extract plugins from the JSON data
-  const plugins: Plugin[] = pluginsData.value || [];
 
   // Get plugins for each chart
-  const mostPopular = useMemo(() => getMostPopular(plugins).slice(0, 50), [plugins]);
-  const topRated = useMemo(() => getTopRated(plugins, 3).slice(0, 50), [plugins]);
-  const recentlyUpdated = useMemo(() => getRecentlyUpdated(plugins, 90).slice(0, 50), [plugins]);
-  const recentlyReleased = useMemo(() => getRecentlyReleased(plugins, 90).slice(0, 50), [plugins]);
+  const mostPopular = useMemo(() => getMostPopular(plugins).slice(0, 50), []);
+  const topRated = useMemo(() => getTopRated(plugins, 3).slice(0, 50), []);
+  const recentlyUpdated = useMemo(() => getRecentlyUpdated(plugins, 90).slice(0, 50), []);
+  const recentlyReleased = useMemo(() => getRecentlyReleased(plugins, 90).slice(0, 50), []);
 
   const handleTabChange = (value: string) => {
     setActiveTab(value);

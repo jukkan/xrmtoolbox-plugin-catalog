@@ -4,28 +4,9 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { StarRating } from "./StarRating";
 import { Download, Github, Calendar, User, Globe } from "lucide-react";
 import { format } from "date-fns";
+import type { Plugin } from "@/types/plugin";
 
-export interface Plugin {
-  mctools_pluginid: string;
-  mctools_name: string;
-  mctools_version: string;
-  mctools_description: string;
-  mctools_authors: string;
-  mctools_categorieslist?: string;
-  mctools_averagedownloadcount: string;
-  mctools_totaldownloadcount: number;
-  mctools_averagefeedbackratingallversions: string;
-  mctools_downloadurl: string;
-  mctools_firstreleasedate: string;
-  mctools_isopensource: boolean;
-  mctools_latestreleasedate: string;
-  mctools_logourl?: string;
-  mctools_projecturl: string;
-  mctools_latestreleasenote: string;
-  mctools_totalfeedbackallversion?: number;
-  mctools_nugetid?: string;
-  mctools_xrmtoolboxversiondependency?: string | null;
-}
+export type { Plugin };
 
 interface PluginCardProps {
   plugin: Plugin;
@@ -149,7 +130,7 @@ export const PluginCard = ({ plugin, onViewDetails }: PluginCardProps) => {
         )}
 
         <div className="space-y-2">
-          <StarRating rating={parseFloat(plugin.mctools_averagefeedbackratingallversions)} />
+          <StarRating rating={Number(plugin.mctools_averagefeedbackratingallversions)} />
 
           <div className="space-y-3">
             {/* Download Count with Visualization */}

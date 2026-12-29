@@ -9,12 +9,12 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { StorePluginCard } from "@/components/store/StorePluginCard";
 import { SEO } from "@/components/SEO";
 import { getPluginsByAuthor, sortPlugins, formatDownloads } from "@/utils/pluginUtils";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 type SortOption = 'downloads' | 'rating' | 'updated' | 'name';
 
@@ -23,8 +23,6 @@ export function AuthorPage() {
   const navigate = useNavigate();
   const [sortBy, setSortBy] = useState<SortOption>('downloads');
 
-  // Extract plugins from the JSON data
-  const plugins: Plugin[] = pluginsData.value || [];
 
   // Decode author name
   const author = authorName ? decodeURIComponent(authorName) : '';
@@ -33,7 +31,7 @@ export function AuthorPage() {
   const authorPlugins = useMemo(() => {
     if (!author) return [];
     return sortPlugins(getPluginsByAuthor(plugins, author), sortBy);
-  }, [plugins, author, sortBy]);
+  }, [author, sortBy]);
 
   // Calculate author stats
   const stats = useMemo(() => {
@@ -42,12 +40,12 @@ export function AuthorPage() {
 
     // Calculate average rating only from plugins that have ratings
     const pluginsWithRatings = authorPlugins.filter(p => {
-      const rating = parseFloat(p.mctools_averagefeedbackratingallversions);
+      const rating = Number(p.mctools_averagefeedbackratingallversions);
       return !isNaN(rating) && rating > 0;
     });
 
     const avgRating = pluginsWithRatings.length > 0
-      ? pluginsWithRatings.reduce((sum, p) => sum + parseFloat(p.mctools_averagefeedbackratingallversions), 0) / pluginsWithRatings.length
+      ? pluginsWithRatings.reduce((sum, p) => sum + Number(p.mctools_averagefeedbackratingallversions), 0) / pluginsWithRatings.length
       : 0;
 
     return { totalDownloads, ratingsCount, avgRating };

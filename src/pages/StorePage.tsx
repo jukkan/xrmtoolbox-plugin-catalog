@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { HeroCarousel } from "@/components/store/HeroCarousel";
 import { PluginCarousel } from "@/components/store/PluginCarousel";
@@ -15,44 +15,42 @@ import {
   getTopRated,
   filterPlugins
 } from "@/utils/pluginUtils";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 export function StorePage() {
   const [searchParams] = useSearchParams();
   const searchQuery = searchParams.get('search') || '';
 
-  // Extract plugins from the JSON data
-  const plugins: Plugin[] = pluginsData.value || [];
 
   // Get all unique categories
-  const allCategories = useMemo(() => getAllCategories(plugins), [plugins]);
+  const allCategories = useMemo(() => getAllCategories(plugins), []);
 
   // Get featured plugins for hero
-  const featuredPlugins = useMemo(() => getFeaturedPlugins(plugins, 5), [plugins]);
+  const featuredPlugins = useMemo(() => getFeaturedPlugins(plugins, 5), []);
 
   // Get new & updated plugins (within last 60 days)
   const newAndUpdated = useMemo(
     () => getRecentlyUpdated(plugins, 60).slice(0, 15),
-    [plugins]
+    []
   );
 
   // Get most popular plugins
   const mostPopular = useMemo(
     () => getMostPopular(plugins).slice(0, 15),
-    [plugins]
+    []
   );
 
   // Get top rated plugins
   const topRated = useMemo(
     () => getTopRated(plugins, 3).slice(0, 15),
-    [plugins]
+    []
   );
 
   // Search results (if searching)
   const searchResults = useMemo(() => {
     if (!searchQuery) return [];
     return filterPlugins(plugins, { search: searchQuery });
-  }, [plugins, searchQuery]);
+  }, [searchQuery]);
 
   // If searching, show search results
   if (searchQuery) {

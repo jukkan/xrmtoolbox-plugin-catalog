@@ -7,9 +7,9 @@ import {
 import { Download, Star, Users, Package, Code2, TrendingUp, Zap } from "lucide-react";
 import { StoreLayout } from "@/components/store/StoreLayout";
 import { SEO } from "@/components/SEO";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { parseCategories } from "@/utils/pluginUtils";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 function useCountUp(target: number, duration = 1800) {
   const [count, setCount] = useState(0);
@@ -46,15 +46,14 @@ const GRID = "hsl(220 13% 91%)";
 const TOOLTIP_STYLE = { borderRadius: "8px", border: `1px solid ${GRID}`, fontSize: 13 };
 
 export function StateOfXrmPage() {
-  const plugins: Plugin[] = useMemo(() => pluginsData.value || [], []);
 
   const stats = useMemo(() => {
     const totalDownloads = plugins.reduce((s, p) => s + (p.mctools_totaldownloadcount || 0), 0);
     const openSource = plugins.filter((p) => p.mctools_isopensource).length;
-    const rated = plugins.filter((p) => parseFloat(p.mctools_averagefeedbackratingallversions) > 0);
+    const rated = plugins.filter((p) => Number(p.mctools_averagefeedbackratingallversions) > 0);
     const avgRating =
       rated.length > 0
-        ? rated.reduce((s, p) => s + parseFloat(p.mctools_averagefeedbackratingallversions), 0) / rated.length
+        ? rated.reduce((s, p) => s + Number(p.mctools_averagefeedbackratingallversions), 0) / rated.length
         : 0;
     const authors = new Set(plugins.map((p) => p.mctools_authors)).size;
     const now = new Date();
@@ -69,7 +68,7 @@ export function StateOfXrmPage() {
       (p) => p.mctools_latestreleasedate && new Date(p.mctools_latestreleasedate) >= cut30
     ).length;
     return { totalDownloads, openSource, avgRating, authors, newLast90, updatedLast30, ratedCount: rated.length };
-  }, [plugins]);
+  }, []);
 
   const categoryData = useMemo(() => {
     const cats: Record<string, number> = {};
@@ -81,7 +80,7 @@ export function StateOfXrmPage() {
     return Object.entries(cats)
       .sort((a, b) => b[1] - a[1])
       .map(([name, count]) => ({ name, count }));
-  }, [plugins]);
+  }, []);
 
   const authorData = useMemo(() => {
     const authors: Record<string, number> = {};
@@ -93,7 +92,7 @@ export function StateOfXrmPage() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
       .map(([name, count]) => ({ name, count }));
-  }, [plugins]);
+  }, []);
 
   const monthlyData = useMemo(() => {
     const byMonth: Record<string, number> = {};
@@ -114,7 +113,7 @@ export function StateOfXrmPage() {
         });
         return { month: label, count };
       });
-  }, [plugins]);
+  }, []);
 
   const downloadLeaders = useMemo(() => {
     return [...plugins]
@@ -124,7 +123,7 @@ export function StateOfXrmPage() {
         name: p.mctools_name.length > 30 ? p.mctools_name.slice(0, 28) + "…" : p.mctools_name,
         downloads: p.mctools_totaldownloadcount,
       }));
-  }, [plugins]);
+  }, []);
 
   const openSourcePie = [
     { name: "Open Source", value: stats.openSource },
@@ -346,7 +345,7 @@ export function StateOfXrmPage() {
                   data: ratedPie,
                   colors: [C.blue, C.gray],
                 },
-              ] as const).map(({ title, subtitle, pct, data, colors, unavailable }) => (
+              ] as const).map(({ title, subtitle, pct, data, colors }) => (
                 <div key={title} className="rounded-xl border bg-card p-6 flex flex-col items-center text-center">
                   <h3 className="font-semibold text-lg">{title}</h3>
                   <p className="text-sm text-muted-foreground mt-0.5 mb-2">{subtitle}</p>
@@ -375,7 +374,7 @@ export function StateOfXrmPage() {
                     {/* Centre label */}
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                       <span className="text-3xl font-black" style={{ color: colors[0] }}>
-                        {unavailable ? "—" : `${pct}%`}
+                        {`${pct}%`}
                       </span>
                     </div>
                   </div>

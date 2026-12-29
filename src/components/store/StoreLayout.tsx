@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Sparkles, ExternalLink, Github, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { StoreSearchBar } from "./StoreSearchBar";
 import { ViewToggle } from "./ViewToggle";
 import { getAllCategories } from "@/utils/pluginUtils";

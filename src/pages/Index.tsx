@@ -1,12 +1,13 @@
 import { useState, useMemo } from "react";
-import { PluginCard, Plugin } from "@/components/PluginCard";
+import { PluginCard } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 import { PluginDetails } from "@/components/PluginDetails";
 import { SearchAndFilters } from "@/components/SearchAndFilters";
 import { ViewToggle } from "@/components/store/ViewToggle";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Sparkles, HelpCircle, Github } from "lucide-react";
 import { Link } from "react-router-dom";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -14,8 +15,6 @@ const Index = () => {
   const [sortBy, setSortBy] = useState("downloads");
   const [selectedPlugin, setSelectedPlugin] = useState<Plugin | null>(null);
 
-  // Extract plugins from the JSON data
-  const plugins: Plugin[] = pluginsData.value || [];
 
   // Get all unique categories
   const allCategories = useMemo(() => {
@@ -28,7 +27,7 @@ const Index = () => {
       }
     });
     return Array.from(categorySet).sort();
-  }, [plugins]);
+  }, []);
 
   // Filter and sort plugins
   const filteredAndSortedPlugins = useMemo(() => {
@@ -57,7 +56,7 @@ const Index = () => {
         case "downloads":
           return b.mctools_totaldownloadcount - a.mctools_totaldownloadcount;
         case "rating":
-          return parseFloat(b.mctools_averagefeedbackratingallversions) - parseFloat(a.mctools_averagefeedbackratingallversions);
+          return Number(b.mctools_averagefeedbackratingallversions) - Number(a.mctools_averagefeedbackratingallversions);
         case "updated":
           return new Date(b.mctools_latestreleasedate).getTime() - new Date(a.mctools_latestreleasedate).getTime();
         case "created":
@@ -68,7 +67,7 @@ const Index = () => {
     });
 
     return filtered;
-  }, [plugins, searchQuery, selectedCategories, sortBy]);
+  }, [searchQuery, selectedCategories, sortBy]);
 
   const handleCategoryToggle = (category: string) => {
     setSelectedCategories(prev => 

@@ -24,10 +24,10 @@ import {
   resourceLinks,
   callouts,
 } from "@/data/gettingStartedContent";
-import pluginsData from "@/data/plugins.json";
+import { plugins } from "@/data/plugins";
 
 // Get actual plugin count
-const pluginCount = pluginsData.value?.length || 380;
+const pluginCount = plugins.length || 380;
 
 // Types
 type CalloutType = 'warning' | 'tip' | 'info' | 'success';

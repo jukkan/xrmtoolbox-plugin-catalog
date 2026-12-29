@@ -1,21 +1,23 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import { StorePage } from "./pages/StorePage";
-import { PluginDetailPage } from "./pages/PluginDetailPage";
-import { CategoryPage } from "./pages/CategoryPage";
-import { AuthorPage } from "./pages/AuthorPage";
-import { ChartsPage } from "./pages/ChartsPage";
-import { GettingStartedPage } from "./pages/GettingStartedPage";
-import { NewsletterArchivePage } from "./pages/NewsletterArchivePage";
-import { NewsletterPage } from "./pages/NewsletterPage";
-import { StateOfXrmPage } from "./pages/StateOfXrmPage";
+
+const Index = lazy(() => import("./pages/Index"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const StorePage = lazy(() => import("./pages/StorePage").then((m) => ({ default: m.StorePage })));
+const PluginDetailPage = lazy(() => import("./pages/PluginDetailPage").then((m) => ({ default: m.PluginDetailPage })));
+const CategoryPage = lazy(() => import("./pages/CategoryPage").then((m) => ({ default: m.CategoryPage })));
+const AuthorPage = lazy(() => import("./pages/AuthorPage").then((m) => ({ default: m.AuthorPage })));
+const ChartsPage = lazy(() => import("./pages/ChartsPage").then((m) => ({ default: m.ChartsPage })));
+const GettingStartedPage = lazy(() => import("./pages/GettingStartedPage").then((m) => ({ default: m.GettingStartedPage })));
+const NewsletterArchivePage = lazy(() => import("./pages/NewsletterArchivePage").then((m) => ({ default: m.NewsletterArchivePage })));
+const NewsletterPage = lazy(() => import("./pages/NewsletterPage").then((m) => ({ default: m.NewsletterPage })));
+const StateOfXrmPage = lazy(() => import("./pages/StateOfXrmPage").then((m) => ({ default: m.StateOfXrmPage })));
 
 const queryClient = new QueryClient();
 
@@ -27,6 +29,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <ScrollToTop />
+          <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
           <Routes>
             {/* Default to store view */}
             <Route path="/" element={<Navigate to="/store" replace />} />
@@ -55,6 +58,7 @@ const App = () => (
             {/* Catch-all 404 */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>

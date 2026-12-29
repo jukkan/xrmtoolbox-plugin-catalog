@@ -1,4 +1,4 @@
-import { Plugin } from "@/components/PluginCard";
+import type { Plugin } from "@/types/plugin";
 
 // Parse categories from comma-separated string
 export function parseCategories(categoriesList: string | null | undefined): string[] {
@@ -116,7 +116,7 @@ export function sortPlugins(plugins: Plugin[], sortBy: 'downloads' | 'rating' | 
       case 'downloads':
         return b.mctools_totaldownloadcount - a.mctools_totaldownloadcount;
       case 'rating':
-        return parseFloat(b.mctools_averagefeedbackratingallversions) - parseFloat(a.mctools_averagefeedbackratingallversions);
+        return Number(b.mctools_averagefeedbackratingallversions) - Number(a.mctools_averagefeedbackratingallversions);
       case 'updated':
         return new Date(b.mctools_latestreleasedate).getTime() - new Date(a.mctools_latestreleasedate).getTime();
       case 'released':
@@ -166,7 +166,7 @@ export function getTopRated(plugins: Plugin[], minRatings: number = 3): Plugin[]
   return plugins
     .filter(p => p.mctools_totalfeedbackallversion >= minRatings)
     .sort((a, b) =>
-      parseFloat(b.mctools_averagefeedbackratingallversions) - parseFloat(a.mctools_averagefeedbackratingallversions)
+      Number(b.mctools_averagefeedbackratingallversions) - Number(a.mctools_averagefeedbackratingallversions)
     );
 }
 
@@ -224,7 +224,7 @@ export function getFeaturedPlugins(plugins: Plugin[], limit: number = 5): Plugin
   const maxDownloads = Math.max(...plugins.map(p => p.mctools_totaldownloadcount));
 
   const scored = plugins.map(p => {
-    const rating = parseFloat(p.mctools_averagefeedbackratingallversions) || 0;
+    const rating = Number(p.mctools_averagefeedbackratingallversions) || 0;
     const ratingCount = p.mctools_totalfeedbackallversion || 0;
     const downloadsNorm = p.mctools_totaldownloadcount / maxDownloads;
     const daysSinceUpdate = (now - new Date(p.mctools_latestreleasedate).getTime()) / (1000 * 60 * 60 * 24);
