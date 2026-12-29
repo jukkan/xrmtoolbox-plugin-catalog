@@ -5,7 +5,8 @@ import { Separator } from "@/components/ui/separator";
 import { StarRating } from "./StarRating";
 import type { Plugin } from "@/types/plugin";
 import { FormattedText } from "./FormattedText";
-import { Download, Github, Calendar, User, Package, ExternalLink, Globe } from "lucide-react";
+import { Download, Calendar, User, Package, ExternalLink, Globe } from "lucide-react";
+import { Github } from "@/components/icons/GithubIcon";
 import { format } from "date-fns";
 
 interface PluginDetailsProps {

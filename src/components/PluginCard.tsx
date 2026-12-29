@@ -2,7 +2,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { StarRating } from "./StarRating";
-import { Download, Github, Calendar, User, Globe } from "lucide-react";
+import { Download, Calendar, User, Globe } from "lucide-react";
+import { Github } from "@/components/icons/GithubIcon";
 import { format } from "date-fns";
 import type { Plugin } from "@/types/plugin";
 

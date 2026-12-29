@@ -1,6 +1,7 @@
 import { ReactNode, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ExternalLink, Github, HelpCircle } from "lucide-react";
+import { Sparkles, ExternalLink, HelpCircle } from "lucide-react";
+import { Github } from "@/components/icons/GithubIcon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Plugin } from "@/types/plugin";
