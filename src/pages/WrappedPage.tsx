@@ -35,19 +35,19 @@ export function WrappedPage() {
         title={`XrmToolBox ${year} Wrapped`}
         description={description}
         keywords="XrmToolBox, 2026 wrapped, Power Platform plugins, Dataverse tools, XRM community"
-        canonical={`/${year}`}
+        canonical={`/${year}/stats`}
       />
 
       <div className="-mx-4 md:-mx-8">
         <div className="gradient-hero text-white py-20 px-4 text-center">
           <div className="max-w-4xl mx-auto">
-            <div className="text-sm font-semibold uppercase tracking-widest text-white/70 mb-6">XrmToolBox {year} Wrapped</div>
+            <div className="text-sm font-semibold uppercase tracking-widest text-white/70 mb-6">XrmToolBox {year} Wrapped · full stats</div>
             <div className="text-8xl md:text-9xl font-black leading-none tabular-nums">{stats.newCount}</div>
             <h1 className="text-3xl md:text-5xl font-extrabold mt-4">new plugins in {year}</h1>
             <p className="text-xl text-white/80 mt-6 max-w-2xl mx-auto">
               {stats.multipleOfPreviousYear.toFixed(1)}× the {stats.previousYearNew} released in {year - 1}, built by {stats.newAuthors} people, {stats.firstTimeAuthors} of them publishing a plugin for the first time.
             </p>
-            <p className="text-sm text-white/60 mt-8">Data through {asOf}</p>
+            <p className="text-sm text-white/60 mt-8">Data through {asOf} · <Link to={`/${year}`} className="underline">Watch the story</Link></p>
           </div>
         </div>
 

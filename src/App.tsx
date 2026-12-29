@@ -20,6 +20,7 @@ const NewsletterPage = lazy(() => import("./pages/NewsletterPage").then((m) => (
 const StateOfXrmPage = lazy(() => import("./pages/StateOfXrmPage").then((m) => ({ default: m.StateOfXrmPage })));
 
 const WrappedPage = lazy(() => import("./pages/WrappedPage").then((m) => ({ default: m.WrappedPage })));
+const WrappedStoryPage = lazy(() => import("./pages/WrappedStoryPage").then((m) => ({ default: m.WrappedStoryPage })));
 const WrappedCardPage = lazy(() => import("./pages/WrappedCardPage").then((m) => ({ default: m.WrappedCardPage })));
 
 const queryClient = new QueryClient();
@@ -56,7 +57,8 @@ const App = () => (
             <Route path="/state" element={<StateOfXrmPage />} />
 
             {/* Year in review */}
-            <Route path="/2026" element={<WrappedPage />} />
+            <Route path="/2026" element={<WrappedStoryPage />} />
+            <Route path="/2026/stats" element={<WrappedPage />} />
             <Route path="/2026/card/:cardId" element={<WrappedCardPage />} />
 
             {/* Feed view (original) */}

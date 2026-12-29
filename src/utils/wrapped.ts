@@ -5,6 +5,12 @@ export const WRAPPED_YEAR = 2026;
 
 const yearOf = (date: string | null | undefined) => (date ? new Date(date).getUTCFullYear() : null);
 
+/** GitHub serves an avatar for any owner; used when the project lives on GitHub. */
+function githubAvatar(projectUrl?: string | null): string | null {
+  const owner = projectUrl?.match(/^https?:\/\/github\.com\/([^/]+)\//i)?.[1];
+  return owner ? `https://github.com/${owner}.png?size=120` : null;
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export interface WrappedStats {
@@ -27,8 +33,11 @@ export interface WrappedStats {
   newcomerDownloads: number;
   medianNewcomerDownloads: number;
   topCategories: { name: string; count: number }[];
+  newcomers: Plugin[];
+  newcomerBuilders: { author: string; avatar: string | null; plugins: number }[];
   foundations: {
     plugins: Plugin[];
+    stillShippingPlugins: Plugin[];
     stillShipping: number;
     stillShippingDownloads: number;
     olderUpdatedInYear: number;
@@ -105,7 +114,17 @@ export function computeWrapped(plugins: Plugin[], year: number): WrappedStats {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([name, count]) => ({ name, count })),
+    newcomers: [...newPlugins].sort((a, b) => downloads(b) - downloads(a)),
+    newcomerBuilders: [...authorCounts.entries()]
+      .filter(([author]) => !earlierAuthors.has(author))
+      .map(([author, count]) => ({
+        author,
+        avatar: githubAvatar(newPlugins.find((p) => p.mctools_authors === author)?.mctools_projecturl),
+        plugins: count,
+      }))
+      .sort((a, b) => Number(!!b.avatar) - Number(!!a.avatar) || b.plugins - a.plugins),
     foundations: {
+      stillShippingPlugins: [...legacy].sort((a, b) => downloads(b) - downloads(a)),
       plugins: [...plugins].sort((a, b) => downloads(b) - downloads(a)).slice(0, 8),
       stillShipping: legacy.length,
       stillShippingDownloads: legacy.reduce((s, p) => s + downloads(p), 0),
