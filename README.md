@@ -40,7 +40,7 @@ Want to run the catalog locally or contribute improvements?
 
 ### Prerequisites
 
-- Node.js 20+ and npm
+- Node.js 24.x and npm
 
 ### Setup
 
@@ -52,7 +52,7 @@ git clone https://github.com/jukkan/xrmtoolbox-plugin-catalog.git
 cd xrmtoolbox-plugin-catalog
 
 # Install dependencies
-npm install
+npm ci --legacy-peer-deps
 
 # Start the development server
 npm run dev

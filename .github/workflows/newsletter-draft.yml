@@ -40,12 +40,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -78,7 +78,7 @@ jobs:
         run: node scripts/generate-newsletter-draft.js --month="$TARGET_MONTH"
 
       - name: Open draft PR (draft files only)
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: automation/newsletter-draft-${{ steps.month.outputs.target }}
           commit-message: "chore(newsletter): draft ${{ steps.month.outputs.target }} newsletter"
@@ -112,12 +112,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -145,7 +145,7 @@ jobs:
         run: node scripts/publish-newsletter-page.js --month="${{ steps.month.outputs.target }}"
 
       - name: Commit published content
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: "chore(newsletter): publish ${{ steps.month.outputs.target }} newsletter content"
           file_pattern: src/data/newsletter/published/**
