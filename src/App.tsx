@@ -19,6 +19,9 @@ const NewsletterArchivePage = lazy(() => import("./pages/NewsletterArchivePage")
 const NewsletterPage = lazy(() => import("./pages/NewsletterPage").then((m) => ({ default: m.NewsletterPage })));
 const StateOfXrmPage = lazy(() => import("./pages/StateOfXrmPage").then((m) => ({ default: m.StateOfXrmPage })));
 
+const WrappedPage = lazy(() => import("./pages/WrappedPage").then((m) => ({ default: m.WrappedPage })));
+const WrappedCardPage = lazy(() => import("./pages/WrappedCardPage").then((m) => ({ default: m.WrappedCardPage })));
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -51,6 +54,10 @@ const App = () => (
 
             {/* State of XRM ecosystem stats */}
             <Route path="/state" element={<StateOfXrmPage />} />
+
+            {/* Year in review */}
+            <Route path="/2026" element={<WrappedPage />} />
+            <Route path="/2026/card/:cardId" element={<WrappedCardPage />} />
 
             {/* Feed view (original) */}
             <Route path="/feed" element={<Index />} />

@@ -47,6 +47,7 @@ const generateSitemap = () => {
     { url: '/store', priority: '1.0', changefreq: 'daily' },
     { url: '/store/charts', priority: '0.8', changefreq: 'daily' },
     { url: '/getting-started', priority: '0.7', changefreq: 'weekly' },
+    { url: '/2026', priority: '0.7', changefreq: 'weekly' },
   ];
 
   mainPages.forEach(page => {
