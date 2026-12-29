@@ -1,25 +1,27 @@
 # Plugin Data Refresh System
 
-This document describes the automated system for refreshing the plugin catalog data from the XrmToolBox OData feed.
+This document describes the automated system for refreshing the plugin catalog data from the XrmToolBox Power Pages Web API.
 
 ## Data Source
 
-The plugin data is sourced from the public XrmToolBox Power Pages OData endpoint:
+The plugin data is sourced from the public XrmToolBox Power Pages Web API endpoint:
 ```
-https://www.xrmtoolbox.com/_odata/plugins
+https://www.xrmtoolbox.com/_api/mctools_plugins
 ```
 
-This endpoint requires no authentication and returns plugin information in OData JSON format.
+This endpoint requires no authentication and returns plugin information in OData-style JSON (`value` array).
 
-**Note**: The endpoint uses pagination (typically 200 plugins per page). The refresh script automatically fetches all pages to ensure complete data.
+The refresh script keeps only public entries: `statuscode` 180000000, `statecode` 0, and not explicitly unvalidated. The endpoint currently returns about 618 entries in a single response, of which about 543 are kept (counts drift over time). The old `_odata/plugins` path returns HTTP 404 and must not be used.
+
+**Note**: The script follows `@odata.nextLink` if the API returns one, so it stays correct if the server starts paginating. Currently all plugins arrive in one page.
 
 ## System Components
 
 ### 1. Refresh Script (`scripts/refresh-plugins.js`)
 
 A Node.js script that:
-- Fetches the latest plugin data from the OData endpoint
-- **Handles OData pagination** to fetch all plugins across multiple pages
+- Fetches the latest plugin data from the Web API endpoint
+- **Follows `@odata.nextLink` pagination** if the API returns it
 - Validates the response structure
 - Updates `src/data/plugins.json` with proper formatting
 - Displays statistics about the plugins and pages fetched
@@ -142,7 +144,7 @@ crontab -e
 ### Automated Daily Updates
 
 1. **GitHub Action triggers** at 2 AM UTC daily
-2. **Script fetches** data from OData endpoint
+2. **Script fetches** data from the Web API endpoint
 3. **Data is validated** and formatted
 4. **If changes detected**:
    - File is updated
@@ -194,22 +196,22 @@ git diff src/data/plugins.json
 
 **Possible causes:**
 - Network connectivity issues
-- OData endpoint is temporarily down
+- Web API endpoint is temporarily down
 - Rate limiting or access restrictions
 
 **Solutions:**
-- Check network connectivity: `curl https://www.xrmtoolbox.com/_odata/plugins`
+- Check network connectivity: `curl https://www.xrmtoolbox.com/_api/mctools_plugins`
 - Wait a few minutes and try again
 - Check GitHub Actions logs for detailed error messages
 
 ### No changes detected but data seems outdated
 
 **Possible causes:**
-- The OData feed itself hasn't been updated
+- The Web API data itself hasn't been updated
 - The data is already current
 
 **Solutions:**
-- Verify the OData endpoint directly in a browser
+- Verify the Web API endpoint directly in a browser
 - Check the `mctools_latestreleasedate` fields in the JSON
 - Compare with the XrmToolBox official website
 

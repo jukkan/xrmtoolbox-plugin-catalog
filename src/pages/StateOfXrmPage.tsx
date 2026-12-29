@@ -46,7 +46,7 @@ const GRID = "hsl(220 13% 91%)";
 const TOOLTIP_STYLE = { borderRadius: "8px", border: `1px solid ${GRID}`, fontSize: 13 };
 
 export function StateOfXrmPage() {
-  const plugins: Plugin[] = useMemo(() => (pluginsData as any).value || [], []);
+  const plugins: Plugin[] = useMemo(() => pluginsData.value || [], []);
 
   const stats = useMemo(() => {
     const totalDownloads = plugins.reduce((s, p) => s + (p.mctools_totaldownloadcount || 0), 0);
@@ -474,7 +474,7 @@ export function StateOfXrmPage() {
           <div className="text-center text-xs text-muted-foreground pb-8">
             Data sourced from{" "}
             <a
-              href="https://www.xrmtoolbox.com/_odata/plugins"
+              href="https://www.xrmtoolbox.com/_api/mctools_plugins"
               className="underline underline-offset-2 hover:text-foreground transition-colors"
               target="_blank"
               rel="noopener noreferrer"
