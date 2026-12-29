@@ -24,6 +24,15 @@ A Node.js script that:
 - Updates `src/data/plugins.json` with proper formatting
 - Displays statistics about the plugins and pages fetched
 
+Each page request has a 30-second deadline covering connection setup and the
+response body. Transient network failures (including timeouts, unreachable
+networks, and connection resets), HTTP 429, and HTTP 5xx responses are retried
+up to three times (four attempts total). Retries use exponential backoff with
+jitter: 1–2 seconds, 2–4 seconds, then 4–8 seconds. Every attempt, retry delay,
+and final failure is logged. Other HTTP errors and invalid JSON fail immediately.
+If any page fails, the script exits non-zero without changing
+`src/data/plugins.json`; data is written only after all pages are fetched and validated.
+
 **Usage:**
 ```bash
 npm run refresh-plugins
@@ -159,6 +168,12 @@ crontab -e
   - Commit details (if changes were made)
 
 ### Local Testing
+
+Run the focused retry and timeout tests without contacting the API or updating data:
+
+```bash
+node --test scripts/refresh-plugins.test.js
+```
 
 Test the refresh script locally:
 
