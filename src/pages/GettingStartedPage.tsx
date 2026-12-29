@@ -1,6 +1,7 @@
 import { useState, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, ExternalLink, Sparkles, Github } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, ExternalLink, Sparkles } from "lucide-react";
+import { Github } from "@/components/icons/GithubIcon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SEO } from "@/components/SEO";

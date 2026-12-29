@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Download,
   ExternalLink,
-  Github,
   Globe,
   Calendar,
   Tag,
@@ -12,6 +11,7 @@ import {
   Code2,
   Clock
 } from "lucide-react";
+import { Github } from "@/components/icons/GithubIcon";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import type { Plugin } from "@/types/plugin";

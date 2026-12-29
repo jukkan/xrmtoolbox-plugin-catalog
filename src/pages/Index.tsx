@@ -5,7 +5,8 @@ import { PluginDetails } from "@/components/PluginDetails";
 import { SearchAndFilters } from "@/components/SearchAndFilters";
 import { ViewToggle } from "@/components/store/ViewToggle";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Sparkles, HelpCircle, Github } from "lucide-react";
+import { ExternalLink, Sparkles, HelpCircle } from "lucide-react";
+import { Github } from "@/components/icons/GithubIcon";
 import { Link } from "react-router-dom";
 import { plugins } from "@/data/plugins";
 
