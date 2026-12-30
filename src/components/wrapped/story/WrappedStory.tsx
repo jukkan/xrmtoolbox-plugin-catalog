@@ -46,8 +46,8 @@ export function WrappedStory({ stats }: { stats: WrappedStats }) {
       <div key={slide.id} className="wr-bg absolute inset-0" style={{ background: slide.background, backgroundSize: "200% 200%" }} />
 
       {/* Tap zones sit under the slide content, which only re-enables pointer events on links */}
-      <button aria-label="Previous slide" className="absolute inset-y-0 left-0 w-1/3 z-10 cursor-w-resize" onClick={() => go(-1)} />
-      <button aria-label="Next slide" className="absolute inset-y-0 right-0 w-2/3 z-10 cursor-e-resize" onClick={() => go(1)} />
+      <button aria-label="Previous slide" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} className="absolute inset-y-0 left-0 w-1/3 z-10 cursor-w-resize outline-none focus:outline-none focus-visible:outline-none" onClick={() => go(-1)} />
+      <button aria-label="Next slide" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} className="absolute inset-y-0 right-0 w-2/3 z-10 cursor-e-resize outline-none focus:outline-none focus-visible:outline-none" onClick={() => go(1)} />
 
       <div key={slide.id} className="absolute inset-0 z-20 pointer-events-none overflow-y-auto">
         <div className="relative min-h-full pt-14 pb-10">{slide.content}</div>
