@@ -62,16 +62,46 @@ A convenient bash script for administrators that:
 
 Automated workflow that:
 - **Runs daily** at 2 AM UTC (scheduled via cron)
-- **Can be triggered manually** from the GitHub Actions tab
-- Automatically commits and pushes changes if plugin data is updated
-- Only creates commits when actual changes are detected
-- Has write permissions to commit changes back to the repository
+- **Can be triggered manually** from the GitHub Actions tab on `main`
+- Opens or updates a pull request from `automation/refresh-plugins` when data changes
+- Does not publish to `main` or bypass branch protection
+- Creates no commit or pull request when the refreshed data matches `main`
+
+**Repository setup:**
+1. Create a GitHub App, install it on this repository, and grant repository
+   permissions **Contents: read and write** and **Pull requests: read and write**.
+   Store its App ID in the repository Actions variable `REFRESH_APP_ID` and a
+   generated private key in the repository Actions secret `REFRESH_APP_PRIVATE_KEY`.
+   Rotate the key when required; do not commit it.
+2. Allow the App to push `automation/refresh-plugins` and create pull requests.
+   Keep `main` protected, requiring the `validate` status check and any existing
+   reviews or other policies. Do not grant the App a branch-protection bypass.
+3. Keep Actions enabled for pull requests. The App token is necessary: events
+   caused by the repository's `GITHUB_TOKEN` generally do not start other
+   workflows. The App-created PR must run `.github/workflows/ci.yml` and report
+   the required `validate` check.
+
+After setup, run the workflow on `main` when there is a data change. Verify the
+summary links to one PR, that its `validate` check runs and passes, and that
+required reviewers can approve and merge it without bypassing protection.
+Confirm the resulting push to `main` runs the Pages deployment. A successful
+refresh run means **proposed**, not merged or deployed. If validation fails, fix
+the cause and rerun checks before merging. If there are no data changes, the
+workflow reports that and does not create a PR; an already-open proposal is
+left for a maintainer to review or close.
+
+Runs are serialized. Existing refresh branches are updated without force pushes;
+the workflow stops if it finds unrelated changes or non-refresh commits, or if
+`main` advanced while the data was being fetched. A maintainer should inspect
+the branch or rerun the workflow as appropriate. If a push succeeds but PR
+creation fails, a subsequent changed-data run reuses the branch and creates
+the missing PR.
 
 **Manual Trigger:**
 1. Go to your GitHub repository
 2. Click on the "Actions" tab
 3. Select "Refresh Plugin Data" workflow
-4. Click "Run workflow"
+4. Click "Run workflow" and select `main`
 5. Optionally provide a reason for the refresh
 6. Click the green "Run workflow" button
 
@@ -85,25 +115,28 @@ For on-demand refresh during local development:
 # Quick refresh
 npm run refresh-plugins
 
-# Or use the admin script
+# Or use the admin script on a feature branch, then open a PR
 ./scripts/refresh.sh --commit
-git push
 ```
 
 ### Production (GitHub Pages)
 
-The recommended deployment approach uses GitHub Pages with automatic plugin data refresh via GitHub Actions (already configured). No additional setup needed - the workflow runs daily and deploys automatically.
+After the App setup above, the daily workflow proposes changes. Review and merge
+the PR after `validate` and any required approvals pass; the push to `main`
+triggers the GitHub Pages deployment.
 
 ### Production (Ubuntu VPS with Nginx)
 
 #### Option 1: Manual Refresh via GitHub Actions (Recommended)
 
 1. Trigger the workflow manually from GitHub Actions
-2. Changes are automatically deployed via your CI/CD pipeline
+2. Review and merge the proposal after required checks and approvals
+3. Deploy the updated `main` using your CI/CD pipeline
 
 #### Option 2: Scheduled Refresh (Already Configured)
 
-The GitHub Action runs automatically every day at 2 AM UTC. No additional setup needed.
+After the App setup above, the GitHub Action runs every day at 2 AM UTC and
+proposes changes for review.
 
 #### Option 3: Direct VPS Execution
 
@@ -122,24 +155,13 @@ npm run refresh-plugins
 # Or use the admin script
 ./scripts/refresh.sh --commit
 
-# Push changes (if not auto-deploying from git)
-git push
+# Publish through a pull request that satisfies branch protection
 ```
 
 #### Option 4: VPS Cron Job (Alternative to GitHub Actions)
 
-If you prefer to run the refresh directly on your VPS, add a cron job:
-
-```bash
-# Edit crontab
-crontab -e
-
-# Add this line to run daily at 2 AM local time:
-0 2 * * * cd /path/to/xrmtoolbox-plugin-catalog && npm run refresh-plugins && git add src/data/plugins.json && git commit -m "chore: daily plugin refresh" && git push
-
-# Or use the admin script:
-0 2 * * * cd /path/to/xrmtoolbox-plugin-catalog && ./scripts/refresh.sh --commit && git push
-```
+If you run the refresh from a VPS cron job, publish its changes through a pull
+request and the same required checks rather than pushing directly to `main`.
 
 ## How It Works
 
@@ -150,9 +172,10 @@ crontab -e
 3. **Data is validated** and formatted
 4. **If changes detected**:
    - File is updated
-   - Changes are committed
-   - Commit is pushed to repository
-5. **If no changes**: Workflow completes with no commit
+   - A refresh branch is committed and pushed
+   - A pull request is opened or updated for review and validation
+   - After required checks and approvals, a maintainer merges it into `main`
+5. **If no changes**: Workflow completes with no commit or new pull request
 
 ### Manual Updates
 
@@ -169,14 +192,14 @@ crontab -e
   - Success/failure status
   - Whether changes were detected
   - Number of plugins fetched
-  - Commit details (if changes were made)
+  - Proposal link (if changes were made); publication requires a merge
 
 ### Local Testing
 
-Run the focused retry and timeout tests without contacting the API or updating data:
+Run the refresh and proposal tests without contacting the API or updating data:
 
 ```bash
-node --test scripts/refresh-plugins.test.js
+node --test scripts/refresh-plugins.test.js scripts/propose-plugin-refresh.test.js
 ```
 
 Test the refresh script locally:
@@ -217,25 +240,20 @@ git diff src/data/plugins.json
 - Check the `mctools_latestreleasedate` fields in the JSON
 - Compare with the XrmToolBox official website
 
-### Commit conflicts
+### Refresh branch conflicts
 
 **Possible causes:**
 - Local changes conflict with automated commits
 - Multiple refresh operations running simultaneously
 
-**Solutions:**
-```bash
-# Pull latest changes
-git pull
-
-# Re-run refresh
-npm run refresh-plugins
-```
+**Solutions:** Inspect the existing refresh branch and PR before making changes.
+Preserve unrelated work, resolve or close the proposal as appropriate, and
+rerun the workflow on `main`. Do not force-push over someone else's changes.
 
 ## Benefits of This System
 
-1. **Always Up-to-Date**: Plugin catalog automatically stays current
-2. **No Manual Work**: Scheduled daily updates require no intervention
+1. **Regular Updates**: Daily proposals keep the catalog ready to update
+2. **Protected Publication**: Checks and required reviews precede merging
 3. **Flexible**: On-demand refresh when you need it
 4. **Transparent**: All updates are tracked in git history
 5. **Reliable**: Redundant options (GitHub Actions + VPS cron if needed)
