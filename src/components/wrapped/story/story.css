@@ -37,3 +37,13 @@
   .wr-confetti { display: none; }
   .wr-fade, .wr-in-right, .wr-in-left { animation-duration: .01s; }
 }
+.wr-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: wr-draw var(--dur, 2.2s) cubic-bezier(.4,0,.2,1) var(--delay, 0s) forwards; }
+.wr-beat { transform-box: fill-box; transform-origin: center; animation: wr-beat 1.4s ease-in-out infinite; }
+.wr-ping { transform-box: fill-box; transform-origin: center; animation: wr-ping 1.8s ease-out infinite; }
+@keyframes wr-draw { to { stroke-dashoffset: 0; } }
+@keyframes wr-beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.08); } 30% { transform: scale(1); } 45% { transform: scale(1.05); } }
+@keyframes wr-ping { from { transform: scale(1); opacity: .7; } to { transform: scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .wr-draw { animation-duration: .01s; animation-delay: 0s; }
+  .wr-beat, .wr-ping { animation: none; }
+}

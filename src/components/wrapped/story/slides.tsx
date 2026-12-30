@@ -6,7 +6,9 @@ import { formatDownloads } from "@/utils/pluginUtils";
 import { CARD_IDS } from "../cards";
 import { ScaledCard } from "../WrappedCards";
 import { Avatar, LogoMosaic, PluginLogo } from "./media";
+import { CommunityHeart } from "./CommunityHeart";
 import { Confetti } from "./Confetti";
+import { GrowthLine } from "./GrowthLine";
 import { getExtraSlides } from "./extraSlides";
 import { Num } from "./Num";
 import type { Slide } from "./types";
@@ -113,6 +115,7 @@ export function getSlides(s: WrappedStats): Slide[] {
         <Stack>
           <p className="wr-rise inline-block self-start rounded-full bg-white/15 px-4 py-1.5 text-xs md:text-sm font-bold uppercase tracking-widest">Editorial opinion · not measured from the data</p>
           <Big className="text-5xl md:text-8xl">So… why the jump?</Big>
+          <GrowthLine data={s.byYear} />
           <Body d={0.5}>Our best guess: AI coding agents. A script that lived on one laptop can now become a packaged, shareable plugin in an afternoon. The catalog doesn't record how a plugin was built, so that's an informed guess, not a finding.</Body>
           <Body d={0.9}>What the data does say: writing a plugin got cheap. Earning users didn't. The median {y} newcomer has <strong>{s.medianNewcomerDownloads}</strong> downloads.</Body>
         </Stack>
@@ -228,23 +231,32 @@ export function getSlides(s: WrappedStats): Slide[] {
       id: "framework",
       background: "linear-gradient(135deg,#1e3a8a,#2563eb 50%,#0d9488)",
       content: (
-        <Stack>
-          <Kicker>The part that makes it possible</Kicker>
-          <Big className="text-4xl md:text-7xl">A framework built by the community, for the community.</Big>
-          <div className="grid grid-cols-3 gap-4 md:gap-8 mt-2">
-            {[
-              { v: s.totalPlugins, l: "plugins", f: undefined },
-              { v: s.totalAuthors, l: "authors", f: undefined },
-              { v: s.totalDownloads, l: "downloads", f: (n: number) => formatDownloads(n) },
-            ].map((x, i) => (
-              <div key={x.l} className="wr-rise" style={delay(0.4 + i * 0.15)}>
-                <div className="text-4xl md:text-7xl font-black tabular-nums"><Num to={x.v} format={x.f} /></div>
-                <div className="text-sm md:text-xl text-white/80">{x.l}</div>
-              </div>
-            ))}
+        <>
+          <div className="absolute right-0 top-0 h-full w-full md:w-1/2 flex items-center justify-center opacity-25 md:opacity-100">
+            <div className="relative aspect-square h-[70%] md:h-auto md:w-[92%] max-h-full">
+              <CommunityHeart people={[...s.newcomerBuilders, ...s.spotlight, ...s.pillars].filter((p) => p.avatar)} />
+            </div>
           </div>
-          <Body d={1}>XrmToolBox is a free way to build a tool, package it and put it in front of Power Platform professionals everywhere. Every plugin in this story exists because that path is open.</Body>
-        </Stack>
+          <Stack>
+            <div className="md:max-w-[46%] flex flex-col gap-5 md:gap-7">
+              <Kicker>The part that makes it possible</Kicker>
+              <Big className="text-4xl md:text-6xl">A framework built by the community, for the community.</Big>
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { v: s.totalPlugins, l: "plugins", f: undefined },
+                  { v: s.totalAuthors, l: "authors", f: undefined },
+                  { v: s.totalDownloads, l: "downloads", f: (n: number) => formatDownloads(n) },
+                ].map((x, i) => (
+                  <div key={x.l} className="wr-rise" style={delay(0.4 + i * 0.15)}>
+                    <div className="text-3xl md:text-4xl lg:text-5xl font-black tabular-nums whitespace-nowrap"><Num to={x.v} format={x.f} /></div>
+                    <div className="text-sm md:text-lg text-white/80">{x.l}</div>
+                  </div>
+                ))}
+              </div>
+              <Body d={1}>XrmToolBox is a free way to build a tool, package it and put it in front of Power Platform professionals everywhere. Every plugin in this story exists because that path is open.</Body>
+            </div>
+          </Stack>
+        </>
       ),
     },
     {

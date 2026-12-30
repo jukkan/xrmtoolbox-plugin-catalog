@@ -134,7 +134,7 @@ export function MeCard({ recap, year }: { recap: AuthorRecap; year: number }) {
     <div style={frame}>
       <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
         {recap.avatar ? (
-          <img src={recap.avatar} alt="" crossOrigin="anonymous" style={{ width: 150, height: 150, borderRadius: "50%", border: "6px solid rgba(255,255,255,0.4)", background: "#fff" }} />
+          <img src={recap.avatar} alt="" style={{ width: 150, height: 150, borderRadius: "50%", border: "6px solid rgba(255,255,255,0.4)", background: "#fff" }} />
         ) : (
           <div style={{ width: 150, height: 150, borderRadius: "50%", background: "rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, fontWeight: 900 }}>
             {recap.author.charAt(0).toUpperCase()}
