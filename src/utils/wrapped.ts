@@ -14,6 +14,48 @@ function githubAvatar(projectUrl?: string | null): string | null {
   return owner ? `https://github.com/${owner}.png?size=120` : null;
 }
 
+function authorAvatar(plugins: Plugin[], author: string): string | null {
+  for (const p of plugins) {
+    if (p.mctools_authors !== author) continue;
+    const url = githubAvatar(p.mctools_projecturl);
+    if (url) return url;
+  }
+  return null;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const NAME_STOPWORDS = new Set(["for", "the", "and", "tool", "tools", "toolbox", "xrmtoolbox", "xrm", "by", "of", "to", "in", "with", "plugin", "pro", "new"]);
+
+export interface AuthorRecap {
+  author: string;
+  avatar: string | null;
+  plugins: Plugin[];
+  downloads: number;
+  newInYear: number;
+  firstYear: number;
+  topPlugin: Plugin;
+}
+
+/** Summary of one author's catalog footprint, used by the personal recap card. */
+export function authorRecap(plugins: Plugin[], year: number, author: string): AuthorRecap | null {
+  const mine = plugins.filter((p) => p.mctools_authors === author);
+  if (!mine.length) return null;
+  const dl = (p: Plugin) => p.mctools_totaldownloadcount || 0;
+  return {
+    author,
+    avatar: authorAvatar(plugins, author),
+    plugins: mine,
+    downloads: mine.reduce((sum, p) => sum + dl(p), 0),
+    newInYear: mine.filter((p) => yearOf(p.mctools_firstreleasedate) === year).length,
+    firstYear: Math.min(...mine.map((p) => yearOf(p.mctools_firstreleasedate) ?? year)),
+    topPlugin: [...mine].sort((a, b) => dl(b) - dl(a))[0],
+  };
+}
+
+export function allAuthors(plugins: Plugin[]): string[] {
+  return [...new Set(plugins.map((p) => p.mctools_authors).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export interface WrappedStats {
@@ -36,6 +78,14 @@ export interface WrappedStats {
   newcomerDownloads: number;
   medianNewcomerDownloads: number;
   topCategories: { name: string; count: number }[];
+  weekdays: { day: string; count: number }[];
+  weekendShare: number;
+  updatedAfterRelease: number;
+  busiestDay: { date: string; plugins: Plugin[] };
+  nameWords: { word: string; count: number }[];
+  spotlight: { author: string; avatar: string | null; count: number; plugins: Plugin[] }[];
+  pillars: { author: string; avatar: string | null; plugins: number; downloads: number }[];
+  hallOfFame: Plugin[];
   creator: { plugins: number; downloads: number; updatedInYear: number };
   newcomers: Plugin[];
   newcomerBuilders: { author: string; avatar: string | null; plugins: number }[];
@@ -92,6 +142,33 @@ export function computeWrapped(plugins: Plugin[], year: number): WrappedStats {
     .sort()
     .at(-1) ?? `${year}-12-31`;
 
+  const weekdayCounts = WEEKDAYS.map((day, i) => ({
+    day,
+    count: newPlugins.filter((p) => new Date(p.mctools_firstreleasedate).getUTCDay() === i).length,
+  }));
+  const byDate = new Map<string, Plugin[]>();
+  newPlugins.forEach((p) => {
+    const d = p.mctools_firstreleasedate.slice(0, 10);
+    byDate.set(d, [...(byDate.get(d) ?? []), p]);
+  });
+  const [busiestDate, busiestPlugins] = [...byDate.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))[0] ?? ["", []];
+
+  const wordCounts = new Map<string, number>();
+  newPlugins.forEach((p) =>
+    (p.mctools_name.match(/[A-Za-z][A-Za-z0-9]{2,}/g) ?? []).forEach((w) => {
+      const key = w.toLowerCase();
+      if (!NAME_STOPWORDS.has(key)) wordCounts.set(key, (wordCounts.get(key) ?? 0) + 1);
+    }),
+  );
+
+  const downloadsByAuthor = new Map<string, { plugins: number; downloads: number }>();
+  plugins.forEach((p) => {
+    const cur = downloadsByAuthor.get(p.mctools_authors) ?? { plugins: 0, downloads: 0 };
+    downloadsByAuthor.set(p.mctools_authors, { plugins: cur.plugins + 1, downloads: cur.downloads + downloads(p) });
+  });
+
+  const firstDate = (p: Plugin) => p.mctools_firstreleasedate;
+
   return {
     year,
     asOf: asOf.slice(0, 10),
@@ -119,6 +196,32 @@ export function computeWrapped(plugins: Plugin[], year: number): WrappedStats {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([name, count]) => ({ name, count })),
+    weekdays: weekdayCounts,
+    weekendShare: newPlugins.length
+      ? (weekdayCounts[0].count + weekdayCounts[6].count) / newPlugins.length
+      : 0,
+    updatedAfterRelease: newPlugins.filter((p) => p.mctools_latestreleasedate.slice(0, 10) !== p.mctools_firstreleasedate.slice(0, 10)).length,
+    busiestDay: { date: busiestDate, plugins: [...busiestPlugins].sort((a, b) => downloads(b) - downloads(a)) },
+    nameWords: [...wordCounts.entries()]
+      .filter(([, count]) => count > 1)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 22)
+      .map(([word, count]) => ({ word, count })),
+    spotlight: [...authorCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([author, count]) => ({
+        author,
+        avatar: authorAvatar(plugins, author),
+        count,
+        plugins: newPlugins.filter((p) => p.mctools_authors === author).sort((a, b) => downloads(b) - downloads(a)),
+      })),
+    pillars: [...downloadsByAuthor.entries()]
+      .filter(([author]) => author !== CREATOR_AUTHOR && !creatorPlugins.some((p) => p.mctools_authors === author))
+      .sort((a, b) => b[1].downloads - a[1].downloads)
+      .slice(0, 3)
+      .map(([author, v]) => ({ author, avatar: authorAvatar(plugins, author), ...v })),
+    hallOfFame: [...legacy].sort((a, b) => firstDate(a).localeCompare(firstDate(b)) || downloads(b) - downloads(a)).slice(0, 8),
     creator: {
       plugins: creatorPlugins.length,
       downloads: creatorPlugins.reduce((sum, p) => sum + downloads(p), 0),

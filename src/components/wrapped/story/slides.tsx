@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { Plugin } from "@/types/plugin";
 import type { WrappedStats } from "@/utils/wrapped";
@@ -6,22 +6,21 @@ import { formatDownloads } from "@/utils/pluginUtils";
 import { CARD_IDS } from "../cards";
 import { ScaledCard } from "../WrappedCards";
 import { Avatar, LogoMosaic, PluginLogo } from "./media";
+import { Confetti } from "./Confetti";
+import { getExtraSlides } from "./extraSlides";
 import { Num } from "./Num";
+import type { Slide } from "./types";
 import { delay } from "./delay";
 import { Big, Body, Kicker, Stack } from "./primitives";
 
 const CREATOR_PHOTO = "/wrapped/tanguy-touzard.jpg";
 
-export interface Slide {
-  id: string;
-  background: string;
-  content: ReactNode;
-}
 
 const pluginLink = (p: Pick<Plugin, "mctools_nugetid" | "mctools_pluginid">) =>
   `/store/plugin/${encodeURIComponent(p.mctools_nugetid || p.mctools_pluginid)}`;
 
 export function getSlides(s: WrappedStats): Slide[] {
+  const x = getExtraSlides(s);
   const y = s.year;
   const openPct = Math.round((s.openSourceNew / s.newCount) * 100);
   const maxYear = Math.max(...s.byYear.map((b) => b.count));
@@ -30,13 +29,14 @@ export function getSlides(s: WrappedStats): Slide[] {
   const asOf = new Date(s.asOf).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
   const builders = s.newcomerBuilders.slice(0, 28);
 
-  return [
+  const base: Slide[] = [
     {
       id: "intro",
       background: "linear-gradient(135deg,#1e1b4b,#4338ca 45%,#db2777)",
       content: (
         <>
           <LogoMosaic plugins={s.newcomers} count={35} opacity={0.35} />
+          <Confetti />
           <Stack>
             <Kicker>XrmToolBox · Plugin Catalog</Kicker>
             <Big className="text-6xl md:text-9xl">{y}<br />Wrapped</Big>
@@ -287,6 +287,7 @@ export function getSlides(s: WrappedStats): Slide[] {
       content: (
         <>
           <LogoMosaic plugins={s.foundations.plugins.concat(s.newcomers)} count={21} opacity={0.18} />
+          <Confetti />
           <Stack>
             <Big className="text-5xl md:text-8xl">Thank you, builders.</Big>
             <Body d={0.4}>To everyone who wrote, fixed, packaged or just used a plugin this year.</Body>
@@ -309,4 +310,13 @@ export function getSlides(s: WrappedStats): Slide[] {
       ),
     },
   ];
+
+  const byId: Record<string, Slide> = { ...x, ...Object.fromEntries(base.map((sl) => [sl.id, sl])) };
+  const order = [
+    "intro", "count", "years", "months", "day", "rhythm", "words", "why",
+    "class", "voices", "spotlight", "open", "quiz",
+    "foundations", "still-shipping", "timeline", "framework", "pillars", "finder", "creator", "finale",
+  ];
+  return order.map((id) => byId[id]);
 }
+

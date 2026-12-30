@@ -18,3 +18,22 @@
   .wr-rise, .wr-pop, .wr-grow, .wr-ring, .wr-fill { animation-duration: .01s; animation-delay: 0s !important; }
   .wr-drift, .wr-bg { animation: none; }
 }
+.wr-fade { animation: wr-fade .45s ease-out both; }
+.wr-in-right { animation: wr-in-right .45s cubic-bezier(.2,.8,.2,1) both; }
+.wr-in-left { animation: wr-in-left .45s cubic-bezier(.2,.8,.2,1) both; }
+.wr-confetti { position: absolute; top: -5%; width: 10px; height: 18px; opacity: 0; animation: wr-confetti var(--dur, 6s) linear var(--delay, 0s) infinite; }
+.wr-float { animation: wr-float var(--dur, 6s) ease-in-out infinite alternate; }
+@keyframes wr-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wr-in-right { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes wr-in-left { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes wr-confetti {
+  0% { opacity: 0; transform: translate3d(0,0,0) rotate(0); }
+  8% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(var(--sway, 40px), 115vh, 0) rotate(var(--spin, 720deg)); }
+}
+@keyframes wr-float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .wr-confetti, .wr-float { animation: none; }
+  .wr-confetti { display: none; }
+  .wr-fade, .wr-in-right, .wr-in-left { animation-duration: .01s; }
+}

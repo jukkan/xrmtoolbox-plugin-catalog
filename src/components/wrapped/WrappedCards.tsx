@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { WrappedStats } from "@/utils/wrapped";
+import type { AuthorRecap, WrappedStats } from "@/utils/wrapped";
 import { CARD_HEIGHT, CARD_WIDTH, type CardId } from "./cards";
 import { formatDownloads } from "@/utils/pluginUtils";
 
@@ -129,8 +129,45 @@ export function WrappedCard({ id, stats }: { id: CardId; stats: WrappedStats }):
   return <NewVoicesCard stats={stats} />;
 }
 
+export function MeCard({ recap, year }: { recap: AuthorRecap; year: number }) {
+  return (
+    <div style={frame}>
+      <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+        {recap.avatar ? (
+          <img src={recap.avatar} alt="" crossOrigin="anonymous" style={{ width: 150, height: 150, borderRadius: "50%", border: "6px solid rgba(255,255,255,0.4)", background: "#fff" }} />
+        ) : (
+          <div style={{ width: 150, height: 150, borderRadius: "50%", background: "rgba(255,255,255,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 72, fontWeight: 900 }}>
+            {recap.author.charAt(0).toUpperCase()}
+          </div>
+        )}
+        <div>
+          <div style={eyebrow}>XrmToolBox {year} Wrapped</div>
+          <div style={{ fontSize: 56, fontWeight: 900, lineHeight: 1.1, marginTop: 8 }}>{recap.author}</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 56 }}>
+        {[
+          { value: recap.plugins.length, label: recap.plugins.length === 1 ? "plugin in the catalog" : "plugins in the catalog" },
+          { value: formatDownloads(recap.downloads), label: "lifetime downloads" },
+          { value: recap.firstYear, label: "building since" },
+        ].map(({ value, label }) => (
+          <div key={label} style={{ flex: 1 }}>
+            <div style={{ fontSize: 100, fontWeight: 900, lineHeight: 1 }}>{value}</div>
+            <div style={{ fontSize: 26, fontWeight: 600, marginTop: 6, opacity: 0.9 }}>{label}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ fontSize: 26, opacity: 0.95 }}>
+        Most-loved: {recap.topPlugin.mctools_name}
+        {recap.newInYear > 0 ? ` · ${recap.newInYear} new in ${year}` : ""}
+      </div>
+      <Footer year={year} />
+    </div>
+  );
+}
+
 /** Scales a fixed-size card down to the available width for on-page display. */
-export function ScaledCard({ id, stats }: { id: CardId; stats: WrappedStats }) {
+export function ScaledFrame({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
   useEffect(() => {
@@ -144,8 +181,16 @@ export function ScaledCard({ id, stats }: { id: CardId; stats: WrappedStats }) {
   return (
     <div ref={ref} className="w-full overflow-hidden rounded-xl shadow-lg" style={{ height: CARD_HEIGHT * scale }}>
       <div style={{ width: CARD_WIDTH, height: CARD_HEIGHT, transform: `scale(${scale})`, transformOrigin: "top left" }}>
-        <WrappedCard id={id} stats={stats} />
+        {children}
       </div>
     </div>
+  );
+}
+
+export function ScaledCard({ id, stats }: { id: CardId; stats: WrappedStats }) {
+  return (
+    <ScaledFrame>
+      <WrappedCard id={id} stats={stats} />
+    </ScaledFrame>
   );
 }
