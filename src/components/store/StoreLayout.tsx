@@ -1,10 +1,11 @@
 import { ReactNode, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { Sparkles, ExternalLink, HelpCircle } from "lucide-react";
+import { Sparkles, ExternalLink, HelpCircle, PartyPopper } from "lucide-react";
 import { Github } from "@/components/icons/GithubIcon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Plugin } from "@/types/plugin";
+import { WrappedBanner } from "./WrappedBanner";
 import { StoreSearchBar } from "./StoreSearchBar";
 import { ViewToggle } from "./ViewToggle";
 import { getAllCategories } from "@/utils/pluginUtils";
@@ -28,6 +29,8 @@ export function StoreLayout({
 
   return (
     <div className={cn("min-h-screen bg-background", className)}>
+      {showHero && <WrappedBanner />}
+
       {/* Hero Header Section */}
       {showHero && (
         <div className="gradient-hero text-white py-12 px-4">
@@ -63,6 +66,13 @@ export function StoreLayout({
               >
                 <HelpCircle size={14} />
                 <span className="hidden sm:inline">Getting Started</span>
+              </Link>
+              <Link
+                to="/2026"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-white/10 text-white/90 hover:bg-white/25 transition-colors"
+              >
+                <PartyPopper size={14} />
+                <span className="hidden sm:inline">2026 Wrapped</span>
               </Link>
             </div>
           </div>
