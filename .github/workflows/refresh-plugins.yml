@@ -14,18 +14,24 @@ on:
         default: 'Manual refresh'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: plugin-refresh
+  cancel-in-progress: false
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          # Use a token that can trigger workflows
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -51,32 +57,26 @@ jobs:
             echo "Changes detected in plugin data"
           fi
 
-      - name: Commit and push changes
+      - name: Create GitHub App token
         if: steps.refresh.outputs.changed == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          app-id: ${{ vars.REFRESH_APP_ID }}
+          private-key: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Propose changes
+        if: steps.refresh.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          REFRESH_REASON: ${{ inputs.reason }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-
-          # Add the updated file
-          git add src/data/plugins.json
-
-          # Create commit message
-          PLUGIN_COUNT=$(jq '.value | length' src/data/plugins.json)
-          COMMIT_MSG="chore: refresh plugin data (${PLUGIN_COUNT} plugins)"
-
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            COMMIT_MSG="${COMMIT_MSG} - ${{ github.event.inputs.reason }}"
-          else
-            COMMIT_MSG="${COMMIT_MSG} - scheduled update"
-          fi
-
-          git commit -m "$COMMIT_MSG"
-          git push
+          gh auth setup-git
+          bash scripts/propose-plugin-refresh.sh
 
       - name: Summary
+        if: steps.refresh.outputs.changed == 'false'
         run: |
-          if [ "${{ steps.refresh.outputs.changed }}" = "true" ]; then
-            echo "✅ Plugin data was updated and committed"
-          else
-            echo "ℹ️ Plugin data is already up to date"
-          fi
+          echo "Plugin data is already up to date; no proposal was created." | tee -a "$GITHUB_STEP_SUMMARY"
